@@ -105,12 +105,21 @@ class _AppDrawerScreenState extends State<AppDrawerScreen>
                       onTap: () => _launchApp(app),
                       child: Padding(
                         padding: EdgeInsets.symmetric(vertical: 12.0),
-                        child: Text(
-                          app.label.toLowerCase(),
-                          style: const TextStyle(
-                            fontSize: 18,
-                            fontFamily: 'Roboto',
-                          ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              app.label.toLowerCase(),
+                              style: const TextStyle(
+                                fontSize: 18,
+                                fontFamily: 'Roboto',
+                              ),
+                            ),
+                            if (app.isShelter) ...[
+                              const SizedBox(width: 8),
+                              const Icon(Icons.work_outlined, size: 16),
+                            ],
+                          ],
                         ),
                       ),
                     );
