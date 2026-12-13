@@ -12,6 +12,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   List<AppInfo> _allApps = [];
+  // ignore: unused_field
   late Timer _timer;
   DateTime _now = DateTime.now();
 
@@ -37,7 +38,7 @@ class _HomeScreenState extends State<HomeScreen> {
       PageRouteBuilder(
         transitionDuration: Duration.zero,
         reverseTransitionDuration: Duration.zero,
-        pageBuilder: (_, _, _) => AppDrawerScreen(apps: _allApps),
+        pageBuilder: (_, _, _) => AppDrawerScreen(),
       ),
     );
   }

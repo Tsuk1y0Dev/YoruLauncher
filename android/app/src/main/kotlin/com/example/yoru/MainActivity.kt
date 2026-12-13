@@ -1,5 +1,56 @@
 package com.example.yoru
 
+import android.content.ComponentName
+import android.content.Context
+import android.content.pm.LauncherApps
+import android.os.Process
+import android.os.UserManager
 import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodChannel
 
-class MainActivity : FlutterActivity()
+class MainActivity : FlutterActivity() {
+    private val CHANNEL = "launcher/apps"
+
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+        val launcherApps = getSystemService(Context.LAUNCHER_APPS_SERVICE) as LauncherApps
+        val userManager = getSystemService(Context.USER_SERVICE) as UserManager
+
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "getApps" -> {
+                    val appsList = mutableListOf<Map<String, Any>>()
+                    for (profile in userManager.userProfiles) {
+                        val userSerial = userManager.getSerialNumberForUser(profile)
+                        val activities = launcherApps.getActivityList(null, profile)
+                        for (info in activities) {
+                            appsList.add(
+                                mapOf(
+                                    "label" to info.label.toString(),
+                                    "packageName" to info.applicationInfo.packageName,
+                                    "className" to componentName.className,
+                                    "userSerial" to userSerial,
+                                    "isShelter" to (profile != Process.myUserHandle())
+                                )
+                            )
+                        }
+                    }
+                    result.success(appsList)
+                }
+
+                "launchApp" -> {
+                    val pkg = call.argument<String>("packageName")!!
+                    val className = call.argument<String>("className")!!
+                    val userSerial = call.argument<String>("userSerial")!!
+
+                    val userHandle = userManager.getUserForSerialNumber(userSerial.toLong())
+                    launcherApps.startMainActivity(ComponentName(pkg, className), userHandle, null, null)
+                    result.success(true)
+                }
+
+                else -> result.notImplemented()
+            }
+        }
+    }
+}
