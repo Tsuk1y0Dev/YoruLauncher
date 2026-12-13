@@ -29,7 +29,7 @@ class MainActivity : FlutterActivity() {
                                 mapOf(
                                     "label" to info.label.toString(),
                                     "packageName" to info.applicationInfo.packageName,
-                                    "className" to componentName.className,
+                                    "className" to info.componentName.className,
                                     "userSerial" to userSerial,
                                     "isShelter" to (profile != Process.myUserHandle())
                                 )
@@ -42,9 +42,8 @@ class MainActivity : FlutterActivity() {
                 "launchApp" -> {
                     val pkg = call.argument<String>("packageName")!!
                     val className = call.argument<String>("className")!!
-                    val userSerial = call.argument<String>("userSerial")!!
-
-                    val userHandle = userManager.getUserForSerialNumber(userSerial.toLong())
+                    val userSerial = call.argument<Number>("userSerial")!!.toLong()
+                    val userHandle = userManager.getUserForSerialNumber(userSerial)
                     launcherApps.startMainActivity(ComponentName(pkg, className), userHandle, null, null)
                     result.success(true)
                 }
