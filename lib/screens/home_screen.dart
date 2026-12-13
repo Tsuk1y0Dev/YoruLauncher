@@ -76,7 +76,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     style: const TextStyle(
                       fontSize: 48,
                       fontWeight: FontWeight.w300,
-                      fontFamily: 'monospace',
+                      fontFamily: 'Roboto',
                     ),
                   ),
                   const Spacer(),
