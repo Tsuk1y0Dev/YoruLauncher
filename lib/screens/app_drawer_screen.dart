@@ -12,7 +12,7 @@ class AppDrawerScreen extends StatefulWidget {
 class _AppDrawerScreenState extends State<AppDrawerScreen>
     with WidgetsBindingObserver {
   List<AppInfo> _apps = [];
-  final String _query = '';
+  String _query = '';
   final _appsService = AppsService();
 
   @override
@@ -35,6 +35,17 @@ class _AppDrawerScreenState extends State<AppDrawerScreen>
     }
   }
 
+  Future<void> _launchApp(AppInfo app) async {
+    try {
+      await _appsService.launchApp(app);
+      if (mounted) {
+        Navigator.of(context).pop();
+      }
+    } catch (e) {
+      debugPrint('Failed to launch ${app.packageName}: $e');
+    }
+  }
+
   Future<void> _loadApps() async {
     final cached = await _appsService.getCachedApps();
     if (cached.isNotEmpty && mounted) {
@@ -52,18 +63,63 @@ class _AppDrawerScreenState extends State<AppDrawerScreen>
 
   @override
   Widget build(BuildContext context) {
+    final filtered = _apps
+        .where((app) => app.label.toLowerCase().contains(_query.toLowerCase()))
+        .toList();
+
     return Scaffold(
-      body: ListView.builder(
-        itemCount: _apps.length,
-        itemBuilder: (context, index) {
-          final app = _apps[index];
-          return ListTile(
-            title: Text(app.label),
-            trailing: app.isShelter
-                ? const Icon(Icons.work_outlined, size: 18)
-                : null,
-          );
-        },
+      body: SafeArea(
+        child: Padding(
+          padding: EdgeInsets.all(24.0),
+          child: Column(
+            children: [
+              TextField(
+                autofocus: true,
+                style: const TextStyle(fontSize: 20, fontFamily: 'Roboto'),
+                decoration: const InputDecoration(
+                  hintText: 'search...',
+                  border: InputBorder.none,
+                ),
+                onChanged: ((value) {
+                  final nextFiltered = _apps
+                      .where(
+                        (app) => app.label.toLowerCase().contains(
+                          value.toLowerCase(),
+                        ),
+                      )
+                      .toList();
+                  setState(() => _query = value);
+                  if (nextFiltered.length == 1 && value.isNotEmpty) {
+                    _launchApp(nextFiltered.first);
+                  }
+                }),
+              ),
+
+              Expanded(
+                child: ListView.builder(
+                  itemCount: filtered.length,
+                  itemBuilder: ((context, index) {
+                    final app = filtered[index];
+                    return GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => _launchApp(app),
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(vertical: 12.0),
+                        child: Text(
+                          app.label.toLowerCase(),
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontFamily: 'Roboto',
+                          ),
+                        ),
+                      ),
+                    );
+                  }),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
