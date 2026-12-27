@@ -1,7 +1,10 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:installed_apps/installed_apps.dart';
 import 'package:yoru/screens/app_drawer_screen.dart';
+import 'package:yoru/screens/settings_screen.dart';
+import 'package:yoru/widgets/main_bar.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -33,12 +36,13 @@ class _HomeScreenState extends State<HomeScreen> {
     setState(() => _allApps = apps);
   }
 
-  void _openAppDrawer() {
+  void _pushScreen(Widget screen, bool opaque) {
     Navigator.of(context).push(
       PageRouteBuilder(
+	  opaque: opaque,
         transitionDuration: Duration.zero,
         reverseTransitionDuration: Duration.zero,
-        pageBuilder: (_, _, _) => AppDrawerScreen(),
+        pageBuilder: (_, _, _) => screen,
       ),
     );
   }
@@ -55,10 +59,11 @@ class _HomeScreenState extends State<HomeScreen> {
       canPop: false,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
+        onLongPress: () => _pushScreen(SettingsScreen(), false),
         onVerticalDragEnd: (details) {
           if (details.primaryVelocity != null &&
               details.primaryVelocity! < -300) {
-            _openAppDrawer();
+            _pushScreen(AppDrawerScreen(), true);
           }
         },
         child: Scaffold(
@@ -75,7 +80,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     timeStr,
                     style: const TextStyle(
                       fontSize: 48,
-                      fontWeight: FontWeight.w300,
+                      fontWeight: FontWeight.w700,
                       fontFamily: 'Roboto',
                     ),
                   ),
@@ -96,6 +101,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ),
                   const Spacer(),
+                  MainBar(),
                 ],
               ),
             ),
