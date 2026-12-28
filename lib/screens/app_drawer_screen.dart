@@ -20,22 +20,26 @@ class _AppDrawerScreenState extends State<AppDrawerScreen>
 
   Future<void> loadPreferences() async {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
-
+    if (!mounted) return;
     setState(() {
       _isWorkProfileVisible = prefs.getBool(_workProfileKey) ?? false;
     });
   }
 
-  void _setWorkProfileVisible(bool value) {
+  void _setWorkProfileVisible(bool value) async {
     setState(() {
       _isWorkProfileVisible = value;
     });
+
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    prefs.setBool(_workProfileKey, value);
   }
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    loadPreferences();
     _loadApps();
   }
 
@@ -83,9 +87,8 @@ class _AppDrawerScreenState extends State<AppDrawerScreen>
     final filtered = _apps
         .where(
           (app) =>
-              app.label.toLowerCase().contains(_query.toLowerCase()) &
-                  !app.isShelter ||
-              _isWorkProfileVisible,
+              app.label.toLowerCase().contains(_query.toLowerCase()) &&
+              (!app.isShelter || _isWorkProfileVisible),
         )
         .toList();
 
@@ -112,9 +115,11 @@ class _AppDrawerScreenState extends State<AppDrawerScreen>
                       onChanged: ((value) {
                         final nextFiltered = _apps
                             .where(
-                              (app) => app.label.toLowerCase().contains(
-                                value.toLowerCase(),
-                              ),
+                              (app) =>
+                                  app.label.toLowerCase().contains(
+                                    value.toLowerCase(),
+                                  ) &&
+                                  (!app.isShelter || _isWorkProfileVisible),
                             )
                             .toList();
                         setState(() => _query = value);
