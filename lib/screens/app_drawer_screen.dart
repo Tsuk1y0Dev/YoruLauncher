@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:yoru/models/app_model.dart';
 import 'package:yoru/services/apps_service.dart';
 
@@ -14,6 +15,22 @@ class _AppDrawerScreenState extends State<AppDrawerScreen>
   List<AppInfo> _apps = [];
   String _query = '';
   final _appsService = AppsService();
+  bool _isWorkProfileVisible = false;
+  static const _workProfileKey = "is_work_profile_visible";
+
+  Future<void> loadPreferences() async {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+
+    setState(() {
+      _isWorkProfileVisible = prefs.getBool(_workProfileKey) ?? false;
+    });
+  }
+
+  void _setWorkProfileVisible(bool value) {
+    setState(() {
+      _isWorkProfileVisible = value;
+    });
+  }
 
   @override
   void initState() {
@@ -64,7 +81,12 @@ class _AppDrawerScreenState extends State<AppDrawerScreen>
   @override
   Widget build(BuildContext context) {
     final filtered = _apps
-        .where((app) => app.label.toLowerCase().contains(_query.toLowerCase()))
+        .where(
+          (app) =>
+              app.label.toLowerCase().contains(_query.toLowerCase()) &
+                  !app.isShelter ||
+              _isWorkProfileVisible,
+        )
         .toList();
 
     return Scaffold(
@@ -73,26 +95,41 @@ class _AppDrawerScreenState extends State<AppDrawerScreen>
           padding: EdgeInsets.all(24.0),
           child: Column(
             children: [
-              TextField(
-                autofocus: true,
-                style: const TextStyle(fontSize: 20, fontFamily: 'Roboto'),
-                decoration: const InputDecoration(
-                  hintText: 'search...',
-                  border: InputBorder.none,
-                ),
-                onChanged: ((value) {
-                  final nextFiltered = _apps
-                      .where(
-                        (app) => app.label.toLowerCase().contains(
-                          value.toLowerCase(),
-                        ),
-                      )
-                      .toList();
-                  setState(() => _query = value);
-                  if (nextFiltered.length == 1 && value.isNotEmpty) {
-                    _launchApp(nextFiltered.first);
-                  }
-                }),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: TextField(
+                      autofocus: true,
+                      style: const TextStyle(
+                        fontSize: 20,
+                        fontFamily: 'Roboto',
+                      ),
+                      decoration: const InputDecoration(
+                        hintText: 'search...',
+                        border: InputBorder.none,
+                      ),
+                      onChanged: ((value) {
+                        final nextFiltered = _apps
+                            .where(
+                              (app) => app.label.toLowerCase().contains(
+                                value.toLowerCase(),
+                              ),
+                            )
+                            .toList();
+                        setState(() => _query = value);
+                        if (nextFiltered.length == 1 && value.isNotEmpty) {
+                          _launchApp(nextFiltered.first);
+                        }
+                      }),
+                    ),
+                  ),
+                  const Icon(Icons.work_outlined, size: 16),
+                  Switch(
+                    value: _isWorkProfileVisible,
+                    onChanged: _setWorkProfileVisible,
+                  ),
+                ],
               ),
 
               Expanded(
@@ -100,13 +137,13 @@ class _AppDrawerScreenState extends State<AppDrawerScreen>
                   itemCount: filtered.length,
                   itemBuilder: ((context, index) {
                     final app = filtered[index];
+
                     return GestureDetector(
                       behavior: HitTestBehavior.opaque,
                       onTap: () => _launchApp(app),
                       child: Padding(
                         padding: EdgeInsets.symmetric(vertical: 12.0),
                         child: Row(
-                          mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
                               app.label.toLowerCase(),
