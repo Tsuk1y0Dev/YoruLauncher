@@ -67,6 +67,14 @@ class _AppDrawerScreenState extends State<AppDrawerScreen>
     }
   }
 
+  Future<void> _uninstallApp(AppInfo app) async {
+    try {
+      _appsService.uninstallApp(app);
+    } catch (e) {
+      debugPrint('Failed to uninstall ${app.packageName}: $e');
+    }
+  }
+
   Future<void> _loadApps() async {
     final cached = await _appsService.getCachedApps();
     if (cached.isNotEmpty && mounted) {
@@ -146,6 +154,7 @@ class _AppDrawerScreenState extends State<AppDrawerScreen>
                     return GestureDetector(
                       behavior: HitTestBehavior.opaque,
                       onTap: () => _launchApp(app),
+                      onLongPress: () => _uninstallApp(app),
                       child: Padding(
                         padding: EdgeInsets.symmetric(vertical: 12.0),
                         child: Row(

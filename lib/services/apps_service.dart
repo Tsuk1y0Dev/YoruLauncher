@@ -37,4 +37,12 @@ class AppsService {
       'userSerial': app.userSerial,
     });
   }
+
+  Future<void> uninstallApp(AppInfo app) async {
+    await _channel.invokeMethod('uninstallApp', {
+      'packageName': app.packageName,
+      'className': app.className,
+      'userSerial': app.userSerial,
+    });
+  }
 }
